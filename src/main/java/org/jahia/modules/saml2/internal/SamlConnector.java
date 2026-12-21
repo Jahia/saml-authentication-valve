@@ -1,5 +1,6 @@
 package org.jahia.modules.saml2.internal;
 
+import org.apache.commons.lang.StringUtils;
 import org.jahia.modules.jahiaauth.service.ConnectorConfig;
 import org.jahia.modules.jahiaauth.service.ConnectorPropertyInfo;
 import org.jahia.modules.jahiaauth.service.ConnectorService;
@@ -10,9 +11,11 @@ import org.pac4j.saml.profile.SAML2Profile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Component(service = ConnectorService.class, immediate = true, property = "connectorServiceName=Saml")
 public class SamlConnector implements ConnectorService {
@@ -37,4 +40,16 @@ public class SamlConnector implements ConnectorService {
         util.resetClient(settings.getSiteKey());
     }
 
+    /**
+     * The connect URL of the site, which starts the SAML login. Empty when the site has no identity provider
+     * metadata. The return URL is dropped when the login cannot end there: see {@link SamlLoginEntryUrl}.
+     */
+    @Override
+    public Optional<String> getLoginEntryUrl(ConnectorConfig config, HttpServletRequest request, String returnUrl) {
+        if (config == null || StringUtils.isBlank(config.getSiteKey())
+                || StringUtils.isBlank(config.getProperty(SAML2Constants.IDENTITY_PROVIDER_METADATA))) {
+            return Optional.empty();
+        }
+        return Optional.of(SamlLoginEntryUrl.build(request.getContextPath(), config.getSiteKey(), returnUrl));
+    }
 }
