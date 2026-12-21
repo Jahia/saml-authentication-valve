@@ -101,20 +101,11 @@ public final class SAML2Util implements SAML2InfoProvider {
      * valve reads when it resolves the account.
      */
     public void storeAuthenticationContext(HttpServletRequest request, HttpServletResponse response) {
-        String contextPath = request.getContextPath();
-        if (StringUtils.isEmpty(contextPath)) {
-            contextPath = "/";
-        }
-
         // Store redirect URL if provided and authorized.
         final String redirectParam = request.getParameter(SAML2Constants.REDIRECT);
         if (redirectParam != null) {
             if (isAuthorizedRedirect(request, redirectParam, false)) {
-                final Cookie redirectCookie = new Cookie(SAML2Constants.REDIRECT, redirectParam);
-                redirectCookie.setPath(contextPath);
-                redirectCookie.setSecure(request.isSecure());
-                redirectCookie.setHttpOnly(true);
-                response.addCookie(redirectCookie);
+                RedirectCookie.write(request, response, redirectParam);
             } else {
                 LOGGER.info("Unauthorized redirect param URL detected, activate debug for more information");
                 LOGGER.debug("Unauthorized redirect param URL: {}", redirectParam);

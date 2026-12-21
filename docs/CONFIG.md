@@ -156,6 +156,14 @@ You can also customize the SAML2 Login component to add a `redirect` query param
 Redirect URL cannot link to sites or pages outside the current Jahia site for security reasons. Only local URLs are accepted without any hostname or domain name. URL content is also filtered to avoid any XSS attack.
 :::
 
+Jahia keeps the `redirect` page in a cookie until the IdP sends the user back. On a site served over HTTPS, this cookie is marked `SameSite=None; Secure`, so the return also works with an IdP on another domain, such as Google.
+
+### Starting the SAML login from another module
+
+From jahia-authentication 2.2.0, another module can ask the `LoginEntryService` of jahia-authentication for the URL that starts the SAML login of a site, with the page to return to. For the site `mySite` under the context path `/dx`, a user who asked for `/dx/sites/mySite/news.html` gets `/dx/home.connect.saml?siteKey=mySite&redirect=%2Fdx%2Fsites%2FmySite%2Fnews.html`.
+
+The URL leaves out the page to return to when the login cannot end there: a page that Jahia's tools guard, such as `/tools/` or a `.raw` view, or a page whose address holds a `,` or a `;`. The user then lands on the page of **Redirect after successful login**. The URL is empty when the site has no IdP metadata.
+
 ### Considerations about `siteKey` query param
 
 As the SAML configuration is per site, **you must include** a `siteKey` query param in the connection URL, for example, `?siteKey=mySite` and also in the SAML configuration **Incoming Target Url**. 
